@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>FrameAI</title>
+  <style>
+    body { background: #1a1a2e; color: #eee; font-family: sans-serif;
+           display: flex; flex-direction: column; align-items: center;
+           justify-content: center; height: 100vh; margin: 0; }
+    h3 { color: #7c3aed; margin: 0 0 8px; }
+    #status { font-size: 12px; color: #888; }
+    #status.connected { color: #4ade80; }
+    #status.error { color: #f87171; }
+  </style>
+</head>
+<body>
+  <h3>⚡ FrameAI</h3>
+  <p id="status">Starting bridge...</p>
+
+  <script>
+    var csInterface = new CSInterface();
+
+    // Load host.jsx
+    csInterface.evalScript('$.frameai = true;');
+
+    // Start WebSocket server
+    var ws = require('./server');
+    ws.start(csInterface, function(status) {
+      var el = document.getElementById('status');
+      el.textContent = status;
+      el.className = status.includes('listening') ? 'connected' : 'error';
+    });
+  </script>
+  <script src="CSInterface.js"></script>
+</body>
+</html>
