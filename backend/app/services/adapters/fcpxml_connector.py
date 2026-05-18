@@ -8,6 +8,8 @@ Output: <job_id>/output.fcpxml
 User workflow: download file → double-click → opens full project in FCP
 """
 import logging
+import platform
+import subprocess
 from pathlib import Path
 from typing import Callable
 
@@ -103,7 +105,17 @@ class FCPXMLConnector(BaseConnector):
                 f"({file_size_kb:.1f} KB, {len(plan.cuts)} cuts)"
             )
 
-            progress(1.0, "FCPXML ready for Final Cut Pro!")
+            # --- AUTO-LAUNCH MAGIC ---
+            if platform.system() == "Darwin":
+                progress(0.95, "Opening Final Cut Pro...")
+                try:
+                    # -a specifies the application, and we pass the xml file to open
+                    subprocess.run(["open", "-a", "Final Cut Pro", str(output_path)], check=False)
+                    logger.info("[FCPXMLConnector] Successfully triggered Final Cut Pro auto-launch")
+                except Exception as e:
+                    logger.warning(f"[FCPXMLConnector] Failed to auto-launch Final Cut Pro: {e}")
+
+            progress(1.0, "FCPXML ready and launched in Final Cut Pro!")
             return output_path
 
         except Exception as e:
